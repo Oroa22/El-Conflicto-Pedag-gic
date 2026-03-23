@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedagogía del Conflicto | Óleo y Estrategia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:wght@700;900&display=swap');
+
+        :root {
+            --gold-leaf: #d4af37;
+            --blood-wine: #880808;
+            --charcoal: #121212;
+            --parchment: #e8e2d2;
+            --oil-black: #050505;
+        }
+
+        body {
+            background-color: var(--oil-black);
+            color: var(--parchment);
+            font-family: 'Cormorant Garamond', serif;
+            scroll-behavior: smooth;
+            line-height: 1.5;
+            overflow: hidden; 
+            height: 100vh;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cinzel Decorative', serif;
+            letter-spacing: -1px;
+        }
+
+        .hero-canvas {
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.95)), 
+                        url('https://images.unsplash.com/photo-1586165368502-1bad197a6461?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .interaction-bar {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(18, 18, 18, 0.9);
+            border: 1px solid var(--gold-leaf);
+            padding: 10px 30px;
+            display: flex;
+            gap: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .tool-btn {
+            color: var(--gold-leaf);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+            opacity: 0.7;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .tool-btn:hover {
+            opacity: 1;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .tool-btn i { font-size: 18px; }
+
+        .window-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(12px);
+        }
+
+        .window-content {
+            background: var(--charcoal);
+            border: 1px solid var(--gold-leaf);
+            width: 95%;
+            max-width: 1100px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            padding: 40px;
+            box-shadow: 0 0 60px rgba(136, 8, 8, 0.2);
+        }
+
+        .window-header {
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            font-size: 30px;
+            color: var(--blood-wine);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover { color: var(--gold-leaf); }
+
+        .academic-link {
+            color: var(--gold-leaf);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .academic-link:hover {
+            border-bottom-color: var(--gold-leaf);
+            opacity: 0.8;
+        }
+
+        .critical-question {
+            background: rgba(136, 8, 8, 0.1);
+            border-left: 3px solid var(--blood-wine);
+            padding: 20px;
+            margin: 20px 0;
+            font-style: italic;
+        }
+
+        .art-card {
+            background: rgba(0,0,0,0.4);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .art-card:hover {
+            border-color: var(--gold-leaf);
+            background: rgba(0,0,0,0.6);
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            margin: 25px 0;
+            border: 2px solid var(--gold-leaf);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            background: #000;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .title-stroke {
+            -webkit-text-stroke: 1px var(--gold-leaf);
+            color: transparent;
+        }
+
+        .inventory-list li {
+            position: relative;
+            padding-left: 30px;
+            margin-bottom: 12px;
+            font-size: 16px;
+        }
+
+        .inventory-list li::before {
+            content: "⚔";
+            position: absolute;
+            left: 0;
+            color: var(--blood-wine);
+        }
+
+        .hero-title {
+            font-size: 5rem;
+            line-height: 0.9;
+            text-transform: uppercase;
+            font-style: italic;
+            font-weight: 900;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            letter-spacing: 5px;
+            color: var(--gold-leaf);
+            margin-top: 20px;
+            display: block;
+        }
+
+        .sword-flash {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .flash-anim { animation: flash-impact 0.15s ease-out; }
+        @keyframes flash-impact { 0% { opacity: 0.4; } 100% { opacity: 0; } }
+
+        .win-bg {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 200px;
+            opacity: 0.15;
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+        }
+
+        .view-art-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            padding: 6px 12px;
+            border: 1px solid var(--gold-leaf);
+            color: var(--gold-leaf);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .view-art-btn:hover {
+            background: var(--gold-leaf);
+            color: black;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="flash-effect" class="sword-flash"></div>
+
+    <div class="interaction-bar">
+        <button onclick="openWindow('win-genesis')" class="tool-btn">
+            <i class="fas fa-scroll"></i>
+            <span>Génesis</span>
+        </button>
+        <button onclick="openWindow('win-agonismo')" class="tool-btn">
+            <i class="fas fa-bolt"></i>
+            <span>Agonismo</span>
+        </button>
+        <button onclick="openWindow('win-galeria')" class="tool-btn">
+            <i class="fas fa-palette"></i>
+            <span>Galería</span>
+        </button>
+        <button onclick="openWindow('win-arsenal')" class="tool-btn">
+            <i class="fas fa-shield-alt"></i>
+            <span>Arsenal</span>
+        </button>
+        <div style="width: 1px; background: var(--gold-leaf); height: 30px; opacity: 0.3;"></div>
+        <button onclick="location.reload()" class="tool-btn">
+            <i class="fas fa-redo"></i>
+            <span>Reiniciar</span>
+        </button>
+    </div>
+
+    <header class="hero-canvas">
+        <div class="text-center px-6">
+            <h1 class="hero-title">
+                PEDAGOGÍA <br>
+                <span class="title-stroke">DEL CONFLICTO</span>
+            </h1>
+            <span class="hero-subtitle">INSURRECCIÓN INTELECTUAL</span>
+            <div class="mt-12 flex justify-center gap-6">
+                <button onclick="openWindow('win-genesis')" class="px-8 py-3 bg-gold-leaf text-black font-black uppercase text-[10px] tracking-widest hover:scale-105 transition">Entrar</button>
+                <button onclick="openWindow('win-galeria')" class="px-8 py-3 border border-gold-leaf text-gold-leaf font-black uppercase text-[10px] tracking-widest hover:bg-gold-leaf hover:text-black transition">Ver Galería</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ventana: Génesis -->
+    <div id="win-genesis" class="window-overlay" onclick="closeWindow(event, 'win-genesis')">
+        <div class="window-content">
+            <div class="win-bg" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/4/49/The_Examination_at_School.jpg');"></div>
+            <div class="window-header">
+                <h2 class="text-2xl font-black text-gold-leaf uppercase italic">I. Génesis del Devenir</h2>
+                <span class="close-btn" onclick="document.getElementById('win-genesis').style.display='none'">&times;</span>
+            </div>
+            <div class="space-y-6">
+                <p class="text-xl italic font-serif text-parchment/90">
+                    "Pólemos es el padre y el rey de todas las cosas..."
+                </p>
+                
+                <div class="video-container">
+                    <iframe 
+                        src="https://www.youtube.com/embed/Vkv5QIeq6Vg?autoplay=0&rel=0" 
+                        title="El conflicto como oportunidad pedagógica" 
+                        frameborder="0" 
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                        allowfullscreen>
+                    </iframe>
+                </div>
+
+                <div class="critical-question">
+                    <h4 class="text-blood-wine font-bold uppercase text-xs mb-2">Interrogación Crítica (Heráclito):</h4>
+                    <p class="text-parchment leading-relaxed">
+                        Si el conflicto es la fuerza que mantiene el orden del cosmos (Pólemos), ¿por qué el sistema educativo moderno insiste en la armonía forzada y la eliminación del disenso? ¿Estamos educando para un mundo estático que no existe?
+                    </p>
+                </div>
+
+                <div class="p-8 border-l-2 border-blood-wine bg-black/40">
+                    <p class="text-md leading-relaxed">
+                        Explora la tensión original en la educación a través de la 
+                        <a href="https://dialnet.unirioja.es/descarga/articulo/4905108.pdf" target="_blank" class="academic-link">Dialéctica del Conflicto</a>.
+                    </p>
+                </div>
+                <h4 class="text-gold-leaf font-bold uppercase text-xs tracking-widest mt-8">Fuentes de la Sabiduría:</h4>
+                <ul class="inventory-list font-serif italic text-lg">
+                    <li><a href="https://www.mercaba.es/grecia/filosofia_de_heraclito.pdf" target="_blank" class="academic-link">Filosofía de Heráclito (PDF)</a></li>
+                    <li><a href="https://www.scielo.org.mx/scielo.php?script=sci_arttext&pid=S0185-26982012000100010" target="_blank" class="academic-link">Pensamiento crítico en el aula</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ventana: Agonismo -->
+    <div id="win-agonismo" class="window-overlay" onclick="closeWindow(event, 'win-agonismo')">
+        <div class="window-content">
+            <div class="window-header">
+                <h2 class="text-2xl font-black text-gold-leaf uppercase italic">II. Campo de Batalla</h2>
+                <span class="close-btn" onclick="document.getElementById('win-agonismo').style.display='none'">&times;</span>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="p-6 bg-black/50 border border-gold-leaf/20">
+                    <h3 class="text-lg font-black text-gold-leaf mb-3 uppercase">EL PANÓPTICO (Foucault)</h3>
+                    <div class="text-xs italic text-parchment/70 mb-4">
+                        "La vigilancia es permanente en sus efectos, incluso si es discontinua en su acción."
+                    </div>
+                    <div class="critical-question bg-transparent p-0 m-0 border-none italic text-sm text-gold-leaf/80 mb-4">
+                        ¿Cómo se manifiesta la mirada panóptica en la arquitectura digital del aula actual? ¿Es la evaluación una herramienta de aprendizaje o un mecanismo de normalización del sujeto?
+                    </div>
+                    <a href="https://www.ivanillich.org.mx/Foucault-Castigar.pdf" target="_blank" class="academic-link text-xs">Vigilar y Castigar (PDF)</a>
+                </div>
+
+                <div class="p-6 bg-black/50 border border-gold-leaf/20">
+                    <h3 class="text-lg font-black text-gold-leaf mb-3 uppercase">AGONÍSTICA (Mouffe)</h3>
+                    <div class="text-xs italic text-parchment/70 mb-4">
+                        "El objetivo de la política democrática es transformar el antagonismo en agonismo."
+                    </div>
+                    <div class="critical-question bg-transparent p-0 m-0 border-none italic text-sm text-gold-leaf/80 mb-4">
+                        ¿Puede el aula convertirse en un espacio agonístico donde el "enemigo" sea reconocido como un "adversario" legítimo? ¿Es posible una democracia escolar sin la expresión del conflicto?
+                    </div>
+                    <a href="https://www.inep.org/images/2025/TXT/2014-Mouffe-Agonistica.pdf" target="_blank" class="academic-link text-xs">Pensar el Mundo Políticamente</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ventana: Galería de Arte -->
+    <div id="win-galeria" class="window-overlay" onclick="closeWindow(event, 'win-galeria')">
+        <div class="window-content">
+            <div class="window-header">
+                <h2 class="text-2xl font-black text-gold-leaf uppercase italic">Galería del Escudriñamiento</h2>
+                <span class="close-btn" onclick="document.getElementById('win-galeria').style.display='none'">&times;</span>
+            </div>
+            <p class="mb-8 italic text-lg text-parchment/80">Explora estas representaciones visuales del poder, la disciplina y el disenso en el aula.</p>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Pintura 1 -->
+                <div class="art-card p-4">
+                    <div>
+                        <h3 class="text-gold-leaf font-bold uppercase text-sm mb-2">1. La Escuela de Atenas (Rafael)</h3>
+                        <p class="text-xs italic mb-3">La agonística pura: Platón vs Aristóteles en un debate ontológico eterno.</p>
+                        <div class="critical-question text-[11px] p-2 mt-0">¿Es el disenso filosófico el único camino hacia la verdad dialéctica?</div>
+                    </div>
+                    <a href="https://www.culturagenial.com/es/la-escuela-de-atenas-de-rafael-sanzio/" target="_blank" class="view-art-btn">
+                        <i class="fas fa-eye"></i> Ver Obra
+                    </a>
+                </div>
+                <!-- Pintura 2 -->
+                <div class="art-card p-4">
+                    <div>
+                        <h3 class="text-gold-leaf font-bold uppercase text-sm mb-2">2. El examen escolar (Albert Anker)</h3>
+                        <p class="text-xs italic mb-3">La mirada panóptica: el tribunal docente ante la vulnerabilidad del examinado.</p>
+                        <div class="critical-question text-[11px] p-2 mt-0">¿Quién juzga realmente en el aula: la razón o la jerarquía?</div>
+                    </div>
+                    <a href="https://es.wikipedia.org/wiki/Archivo:Albert_Anker_-_Das_Schulexamen_%281862%29.jpg" target="_blank" class="view-art-btn">
+                        <i class="fas fa-eye"></i> Ver Obra
+                    </a>
+                </div>
+                <!-- Pintura 3 -->
+                <div class="art-card p-4">
+                    <div>
+                        <h3 class="text-gold-leaf font-bold uppercase text-sm mb-2">3. El maestro de escuela (Jan Steen)</h3>
+                        <p class="text-xs italic mb-3">Caos vs Orden: el aula como un ecosistema de tensiones indómitas.</p>
+                        <div class="critical-question text-[11px] p-2 mt-0">¿Es el orden escolar una ficción necesaria o una represión del ser?</div>
+                    </div>
+                    <a href="https://upload.wikimedia.org/wikipedia/commons/5/52/Jan_Steen_-_The_Schoolmaster_-_WGA21734.jpg" target="_blank" class="view-art-btn">
+                        <i class="fas fa-eye"></i> Ver Obra
+                    </a>
+                </div>
+                <!-- Pintura 4 -->
+                <div class="art-card p-4">
+                    <div>
+                        <h3 class="text-gold-leaf font-bold uppercase text-sm mb-2">4. Niños en la escuela (Max Liebermann)</h3>
+                        <p class="text-xs italic mb-3">La uniformidad del sujeto: la serialización foucaultiana de los cuerpos.</p>
+                        <div class="critical-question text-[11px] p-2 mt-0">¿Cómo resiste la identidad individual al molde de la educación masiva?</div>
+                    </div>
+                    <a href="https://misterioeducacionyciencia.blogspot.com/2013/10/mi-concepcion-de-escuela.html" target="_blank" class="view-art-btn">
+                        <i class="fas fa-eye"></i> Ver Obra
+                    </a>
+                </div>
+                <!-- Pintura 5 -->
+                <div class="art-card p-4">
+                    <div>
+                        <h3 class="text-gold-leaf font-bold uppercase text-sm mb-2">5. La institutriz (Chardin)</h3>
+                        <p class="text-xs italic mb-3">La transferencia silenciosa del poder a través del conocimiento doméstico.</p>
+                        <div class="critical-question text-[11px] p-2 mt-0">¿Es el silencio en clase señal de respeto o de sumisión absoluta?</div>
+                    </div>
+                    <a href="https://upload.wikimedia.org/wikipedia/commons/b/b3/Jean-Baptiste-Sim%C3%A9on_Chardin_-_The_Governess_-_WGA04760.jpg" target="_blank" class="view-art-btn">
+                        <i class="fas fa-eye"></i> Ver Obra
+                    </a>
+                </div>
+                <!-- Pintura 6 -->
+                <div class="art-card p-4">
+                    <div>
+                        <h3 class="text-gold-leaf font-bold uppercase text-sm mb-2">6. El joven dibujante (Chardin)</h3>
+                        <p class="text-xs italic mb-3">La relación maestro-discípulo como una danza de observación y corrección.</p>
+                        <div class="critical-question text-[11px] p-2 mt-0">¿Dónde termina la guía del maestro y comienza la visión del alumno?</div>
+                    </div>
+                    <a href="https://upload.wikimedia.org/wikipedia/commons/c/c8/Jean-Simeon_Chardin_-_The_Young_Draftsman_-_Google_Art_Project.jpg" target="_blank" class="view-art-btn">
+                        <i class="fas fa-eye"></i> Ver Obra
+                    </a>
+                </div>
+                <!-- Pintura 7 -->
+                <div class="art-card p-4">
+                    <div>
+                        <h3 class="text-gold-leaf font-bold uppercase text-sm mb-2">7. La escuela (Rembrandt - Seguidores)</h3>
+                        <p class="text-xs italic mb-3">Claroscuro pedagógico: las sombras de la ignorancia frente a la luz del logos.</p>
+                        <div class="critical-question text-[11px] p-2 mt-0">¿Qué verdades ocultamos bajo la retórica oficial del aula?</div>
+                    </div>
+                    <a href="https://www.metmuseum.org/art/collection/search/437397" target="_blank" class="view-art-btn">
+                        <i class="fas fa-eye"></i> Ver Obra
+                    </a>
+                </div>
+                <!-- Pintura 8 -->
+                <div class="art-card p-4">
+                    <div>
+                        <h3 class="text-gold-leaf font-bold uppercase text-sm mb-2">8. El pequeño maestro (Van Ostade)</h3>
+                        <p class="text-xs italic mb-3">La micro-física del poder: la autoridad ejercida en los detalles más mínimos.</p>
+                        <div class="critical-question text-[11px] p-2 mt-0">¿Cómo influyen los pequeños castigos en la construcción del ciudadano?</div>
+                    </div>
+                    <a href="https://app.fta.art/es/artwork/e4c6db48122250a808a9db8ef8f621d05404c5e8" target="_blank" class="view-art-btn">
+                        <i class="fas fa-eye"></i> Ver Obra
+                    </a>
+                </div>
+                <!-- Pintura 9 -->
+                <div class="art-card p-4">
+                    <div>
+                        <h3 class="text-gold-leaf font-bold uppercase text-sm mb-2">9. Una lectura de Homero (Alma-Tadema)</h3>
+                        <p class="text-xs italic mb-3">El mito como herramienta pedagógica de dominación y liberación.</p>
+                        <div class="critical-question text-[11px] p-2 mt-0">¿Qué mitos modernos seguimos enseñando como verdades incuestionables?</div>
+                    </div>
+                    <a href="https://upload.wikimedia.org/wikipedia/commons/2/23/Alma-Tadema_-_A_Reading_from_Homer.jpg" target="_blank" class="view-art-btn">
+                        <i class="fas fa-eye"></i> Ver Obra
+                    </a>
+                </div>
+                <!-- Pintura 10 -->
+                <div class="art-card p-4">
+                    <div>
+                        <h3 class="text-gold-leaf font-bold uppercase text-sm mb-2">10. El colegio (Irolli)</h3>
+                        <p class="text-xs italic mb-3">La energía vital que desborda las estructuras rígidas del salón.</p>
+                        <div class="critical-question text-[11px] p-2 mt-0">¿Es el aula capaz de contener la explosión del devenir humano?</div>
+                    </div>
+                    <a href="https://trianarts.com/vincenzo-irolli-luz-y-color/#sthash.uCuIg6kG.dpbs" target="_blank" class="view-art-btn">
+                        <i class="fas fa-eye"></i> Ver Obra
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ventana: Arsenal -->
+    <div id="win-arsenal" class="window-overlay" onclick="closeWindow(event, 'win-arsenal')">
+        <div class="window-content">
+            <div class="window-header">
+                <h2 class="text-2xl font-black text-gold-leaf uppercase italic">III. Inventario Táctico</h2>
+                <span class="close-btn" onclick="document.getElementById('win-arsenal').style.display='none'">&times;</span>
+            </div>
+            
+            <div class="mb-10">
+                <h4 class="text-gold-leaf font-bold uppercase text-xs mb-4">Reflexión Final del Arsenal:</h4>
+                <div class="p-6 border border-blood-wine/50 bg-blood-wine/5">
+                    <p class="italic text-lg">
+                        ¿Cuál de estas herramientas te permitirá "romper el cristal" de la normalidad pedagógica en tu próxima intervención? El arsenal no es para ser guardado, sino para ser ejecutado en la práctica del disenso.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                <div>
+                    <h4 class="text-blood-wine font-black uppercase text-[10px] tracking-widest mb-6 border-b border-blood-wine/30">Obras Fundamentales</h4>
+                    <ul class="inventory-list text-sm italic">
+                        <li><a href="https://www.mercaba.es/grecia/filosofia_de_heraclito.pdf" target="_blank" class="academic-link">Heráclito: Filosofía y Dialéctica (PDF)</a></li>
+                        <li><a href="https://www.inep.org/images/2025/TXT/2014-Mouffe-Agonistica.pdf" target="_blank" class="academic-link">Mouffe: Agonística (PDF)</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-blood-wine font-black uppercase text-[10px] tracking-widest mb-6 border-b border-blood-wine/30">Poder y Sujeto</h4>
+                    <ul class="inventory-list text-sm italic">
+                        <li><a href="https://www.ivanillich.org.mx/Foucault-Castigar.pdf" target="_blank" class="academic-link">Foucault: Vigilar y Castigar (PDF)</a></li>
+                        <li><a href="https://revistas.ucm.es/index.php/ASEM/article/view/ASEM9595110005A" target="_blank" class="academic-link">Foucault: El sujeto y el poder</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SUBSECCIÓN: El acto final con Video Embebido -->
+            <div class="mt-12 pt-8 border-t border-gold-leaf/30">
+                <h2 class="text-2xl font-black text-gold-leaf uppercase italic mb-6">IV. El acto final</h2>
+                
+                <div class="space-y-6">
+                    <p class="italic text-lg text-parchment/80">
+                        "Cuando el telón cae sobre la pedagogía tradicional, surge el verdadero drama de la consciencia crítica."
+                    </p>
+                    
+                    <!-- Video Embebido -->
+                    <div class="video-container">
+                        <iframe 
+                            src="https://www.youtube.com/embed/2xPeihw0fTs?rel=0" 
+                            title="El Acto Final - Disenso Pedagógico" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+
+                    <div class="p-8 border-2 border-gold-leaf bg-black/60 relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-blood-wine/5 group-hover:bg-blood-wine/10 transition-colors"></div>
+                        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                            <div class="text-parchment italic text-sm max-w-xl">
+                                Consulta el documento histórico que acompaña esta pieza visual para profundizar en la escenografía del poder.
+                            </div>
+                            <a href="https://www.teatro.es/++resource++plonetheme.teatro.images/multimedia/prog/005068/005068-01.jpg_pdf.pdf" 
+                               target="_blank" 
+                               class="px-10 py-4 border-2 border-blood-wine text-blood-wine hover:bg-blood-wine hover:text-white transition font-black uppercase text-[10px] tracking-[4px] whitespace-nowrap">
+                               Acceder al Libreto
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(freq, decay, type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + decay);
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + decay);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + decay);
+        }
+
+        function triggerFlash() {
+            const f = document.getElementById('flash-effect');
+            f.classList.remove('flash-anim');
+            void f.offsetWidth;
+            f.classList.add('flash-anim');
+        }
+
+        function openWindow(id) {
+            document.getElementById(id).style.display = 'flex';
+            playSound(1000, 0.4, 'triangle');
+            triggerFlash();
+        }
+
+        function closeWindow(e, id) {
+            if (e.target.id === id) {
+                document.getElementById(id).style.display = 'none';
+                playSound(400, 0.2, 'sine');
+            }
+        }
+
+        document.querySelectorAll('.tool-btn').forEach(btn => {
+            btn.addEventListener('mouseenter', () => playSound(600, 0.1, 'sine'));
+        });
+    </script>
+</body>
+</html>
